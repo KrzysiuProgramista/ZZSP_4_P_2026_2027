@@ -1,13 +1,13 @@
 from application.use_cases import PlaceOrderUseCase
+from infrastructure.notifications.factory import NotificationSenderFactory
 from infrastructure.repositories.sqlite_repo import SqliteOrderRepository
-from infrastructure.notifications.email_sender import EmailSender
-from infrastructure.notifications.sms_sender import SmsSender
+
 
 if __name__ == "__main__":
     # Wire dependencies at the boundary
     repo = SqliteOrderRepository()
     # notifier = EmailSender()
-    notifier = SmsSender()
+    notifier = NotificationSenderFactory.create("sms")
     use_case = PlaceOrderUseCase(repo, notifier)
 
     try:
