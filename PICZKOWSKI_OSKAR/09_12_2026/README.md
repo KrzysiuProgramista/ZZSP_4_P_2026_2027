@@ -131,3 +131,17 @@ CEO – FM ByteShift Software
 ✉️ [contact@fmbyteshiftsoftware.com](mailto:contact@fmbyteshiftsoftware.com)  
 🌐 [fmbyteshiftsoftware.com](https://fmbyteshiftsoftware.com)  
 🏢 CNPJ: 62.145.022/0001-05 (Brazil)
+
+
+## Design Pattern: Composite 
+
+The infrastructure/notifications/composite_sender.py module implements the Composite design pattern. CompositeNotificationSender implements the same INotificationSender interface as individual notification channels (EmailSender, SmsSender), but delegates the notification process to all configured senders.
+
+This allows PlaceOrderUseCase to depend only on the INotificationSender abstraction without knowing whether a notification is sent through a single channel or multiple channels. Adding another notification channel does not require modifying the use case logic — it is enough to pass a new object implementing the interface to the composite.
+
+```python
+notifier = CompositeNotificationSender([EmailSender(), SmsSender()])
+use_case = PlaceOrderUseCase(repo, notifier)
+```
+
+Tests for the Composite pattern are located in tests/test_composite_notification_sender.py.
