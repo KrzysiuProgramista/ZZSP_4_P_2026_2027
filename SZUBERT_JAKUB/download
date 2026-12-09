@@ -1,0 +1,54 @@
+# Ignore Python virtual environment files
+venv/
+.env/
+env/
+
+# Ignore Python cache files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.py.class
+
+# Ignore commit_msg.txt
+commit_msg.txt
+
+# Ignore shopflow.db
+shopflow.db
+
+# Ignore local configuration files
+*.local
+*.env
+.env/
+
+# Ignore IDE-specific files
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Ignore distribution and build files
+dist/
+build/
+*.egg-info/
+*.egg
+
+# Ignore testing and coverage files
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Ignore Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Ignore log files
+*.log
+
+# Ignore macOS system files
+.DS_Store
+
+# Ignore Windows system files
+Thumbs.db
+
+# Commit messages
+commit_msg.txt
