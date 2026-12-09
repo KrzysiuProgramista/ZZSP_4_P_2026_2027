@@ -1,30 +1,57 @@
-from domain.entities import Order, OrderItem
-from domain.interfaces import IOrderRepository, INotificationSender
-import uuid
+from dataclasses import dataclass
+from typing import Protocol
+
+
+@dataclass(frozen=True)
+class OrderContext:
+    amount: float
+    is_vip: bool = False
+    items_count: int = 1
+
+
+class PricingStrategy(Protocol):
+    def calculate_total(self, order: OrderContext) -> float: ...
+
+
+class StandardPricingStrategy:
+    def calculate_total(self, order: OrderContext) -> float:
+        return round(max(0.0, order.amount), 2)
+
+
+class VipDiscountStrategy:
+    def __init__(self, discount_rate: float = 0.10) -> None:
+        if not 0.0 <= discount_rate <= 1.0:
+            raise ValueError("discount_rate must be between 0.0 and 1.0")
+        self.discount_rate = discount_rate
+
+    def calculate_total(self, order: OrderContext) -> float:
+        base = max(0.0, order.amount)
+        if not order.is_vip:
+            return round(base, 2)
+        return round(base * (1.0 - self.discount_rate), 2)
+
+
+class BulkOrderStrategy:
+    def __init__(self, min_items: int = 3, discount_rate: float = 0.05) -> None:
+        if min_items < 1:
+            raise ValueError("min_items must be at least 1")
+        if not 0.0 <= discount_rate <= 1.0:
+            raise ValueError("discount_rate must be between 0.0 and 1.0")
+        self.min_items = min_items
+        self.discount_rate = discount_rate
+
+    def calculate_total(self, order: OrderContext) -> float:
+        base = max(0.0, order.amount)
+        if order.items_count < self.min_items:
+            return round(base, 2)
+        return round(base * (1.0 - self.discount_rate), 2)
+
 
 class PlaceOrderUseCase:
-    def __init__(
-        self,
-        order_repo: IOrderRepository,
-        notifier: INotificationSender
-    ):
-        self.order_repo = order_repo
-        self.notifier = notifier
+    def __init__(self, pricing_strategy: PricingStrategy | None = None) -> None:
+        self.pricing_strategy: PricingStrategy = (
+            pricing_strategy if pricing_strategy is not None else StandardPricingStrategy()
+        )
 
-    def execute(self, customer_id: str, items: list[dict]) -> str:
-        # Validate stock for each item
-        for item in items:
-            if not self.order_repo.check_stock(item["product_id"], item["quantity"]):
-                raise ValueError("Insufficient stock")
-
-        # Create order with proper entities
-        order_id = str(uuid.uuid4())
-        order_items = [OrderItem(item["product_id"], item["quantity"]) for item in items]
-        order = Order(order_id, customer_id, order_items)
-        self.order_repo.save_order(order)
-
-        # Notify using customer email from separate aggregate
-        customer = self.order_repo.get_customer(customer_id)
-        self.notifier.send_confirmation(customer.email, order_id)
-
-        return order_id
+    def execute(self, order: OrderContext) -> float:
+        return self.pricing_strategy.calculate_total(order)
