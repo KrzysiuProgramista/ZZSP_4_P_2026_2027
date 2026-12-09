@@ -1,21 +1,28 @@
-from unittest.mock import Mock
+from domain.entities import Customer, Order, OrderItem
+from domain.events import EventBus, OrderPlaced
 from application.use_cases import PlaceOrderUseCase
-from domain.entities import Customer
 
-def test_place_order_success():
-    # Arrange
-    mock_repo = Mock()
-    mock_repo.check_stock.return_value = True
-    mock_repo.get_customer.return_value = Customer(id="cust_123", email="test@example.com")
 
-    mock_notifier = Mock()
+class FakeRepo:
+    def get_customer(self, customer_id):
+        return Customer(customer_id, "user@example.com")
 
-    use_case = PlaceOrderUseCase(mock_repo, mock_notifier)
+    def save_order(self, order):
+        pass
 
-    # Act
-    order_id = use_case.execute("cust_123", [{"product_id": "p1", "quantity": 1}])
 
-    # Assert
-    assert order_id is not None
-    mock_repo.save_order.assert_called_once()
-    mock_notifier.send_confirmation.assert_called_once_with("test@example.com", order_id)
+class DummyPayment:
+    def process(self, order):
+        pass
+
+
+def test_place_order_publishes_event():
+    bus = EventBus()
+    published = []
+    bus.subscribe(published.append)
+
+    use_case = PlaceOrderUseCase(FakeRepo(), DummyPayment(), bus)
+    order = Order("ORD-1", "cust_123", [OrderItem("p1", 1)])
+    use_case.execute(order)
+
+    assert published == [OrderPlaced("ORD-1", "user@example.com")]
