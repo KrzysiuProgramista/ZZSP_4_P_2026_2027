@@ -131,3 +131,20 @@ CEO – FM ByteShift Software
 ✉️ [contact@fmbyteshiftsoftware.com](mailto:contact@fmbyteshiftsoftware.com)  
 🌐 [fmbyteshiftsoftware.com](https://fmbyteshiftsoftware.com)  
 🏢 CNPJ: 62.145.022/0001-05 (Brazil)
+
+## Design Pattern: Observer
+
+ShopFlow uses the **Observer** pattern to react to successfully placed orders. The application use case publishes an `OrderPlacedEvent` through the `OrderEventPublisher`; registered observers receive the event independently.
+
+- `OrderEventPublisher` manages subscriptions and broadcasts events.
+- `EmailSender` and `SmsSender` are concrete observers.
+- `PlaceOrderUseCase` depends on the event-publisher abstraction, not on concrete notification services.
+- New reactions (for example, analytics, audit logging, or push notifications) can be added by implementing `IOrderPlacedObserver` and subscribing the observer in `main.py`.
+
+This keeps notification concerns outside the order use case and follows the Open/Closed and Dependency Inversion principles. The publisher also supports removing observers with `unsubscribe` and avoids duplicate subscriptions.
+
+Run the test suite with:
+
+```bash
+python -m pytest tests/
+```
