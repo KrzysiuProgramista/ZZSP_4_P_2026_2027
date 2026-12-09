@@ -4,6 +4,7 @@ from dataclasses import dataclass
 class Customer:
     id: str
     email: str
+    phone: str | None = None
 
 @dataclass
 class OrderItem:

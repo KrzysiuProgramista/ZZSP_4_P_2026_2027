@@ -1,5 +1,9 @@
 from abc import ABC, abstractmethod
-from .entities import Order, Customer
+from typing import Callable, Protocol, TypeVar
+from .entities import Customer, Order
+
+TEvent = TypeVar("TEvent")
+
 
 class IOrderRepository(ABC):
     @abstractmethod
@@ -14,11 +18,15 @@ class IOrderRepository(ABC):
     def get_customer(self, customer_id: str) -> Customer:
         pass
 
-class INotificationSender(ABC):
-    @abstractmethod
-    def send_confirmation(self, email: str, order_id: str) -> None:
-        pass
 
 class IPaymentProcessor(ABC):
     @abstractmethod
     def process(self, amount: float, details: dict) -> bool: ...
+
+
+class IEventBus(Protocol):
+    def subscribe(
+        self, event_type: type[TEvent], handler: Callable[[TEvent], None]
+    ) -> None: ...
+
+    def publish(self, event: object) -> None: ...
